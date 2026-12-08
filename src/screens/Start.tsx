@@ -4,6 +4,7 @@ import { useStore } from '../state/store'
 import { Empty } from '../components/ui'
 import { timeAgo } from '../lib/format'
 import { inviteCodeFromHash } from '../lib/invite'
+import { useInstall } from '../lib/install'
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -80,6 +81,7 @@ export function Fatal({ message }: { message: string | null }) {
 
 export function Welcome() {
   const store = useStore()
+  const app = useInstall()
   const [name, setName] = useState(store.displayName)
   const [spaceName, setSpaceName] = useState('')
   // An invite link like /#/join/3635F6EF11 opens straight into join mode with the
@@ -206,6 +208,18 @@ export function Welcome() {
           </button>
         </div>
       )}
+
+      {/* Installing is a home-screen install from this page — one tap where the
+          browser offers it, the share sheet on an iPhone. */}
+      {app.canPrompt ? (
+        <button className="btn btn-quiet btn-block" onClick={() => void app.install()}>
+          Install Relay on this phone
+        </button>
+      ) : app.installed ? (
+        <p className="quiet">Installed — Relay is on your home screen now.</p>
+      ) : app.hint ? (
+        <p className="quiet">{app.hint}</p>
+      ) : null}
     </Shell>
   )
 }
