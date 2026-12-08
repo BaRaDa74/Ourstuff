@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { APP_NAME } from '../config'
 import { useStore } from '../state/store'
 import { Empty } from '../components/ui'
@@ -88,6 +88,19 @@ export function Welcome() {
   const [code, setCode] = useState(invited ?? '')
   const [mode, setMode] = useState<'create' | 'join'>(invited ? 'join' : 'create')
   const [working, setWorking] = useState(false)
+
+  // Tapping an invite link while the app is already open only changes the hash, so
+  // nothing reloads and the initial state above never runs — follow it here instead.
+  useEffect(() => {
+    function onHashChange() {
+      const next = inviteCodeFromHash(window.location.hash)
+      if (!next) return
+      setCode(next)
+      setMode('join')
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
 
   async function run(task: () => Promise<void>) {
     if (working) return
