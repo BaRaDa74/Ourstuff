@@ -4,3 +4,6 @@ relay.html
 .env
 .env.*
 !.env.example
+
+# screenshots taken during testing
+phone-*.png
